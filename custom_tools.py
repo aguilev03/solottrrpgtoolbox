@@ -725,6 +725,21 @@ def sparks():
     return render_template('sparks.html', tables=tables, table=table, entries=json.loads(table['entries_json']) if table else [], entries_text=json.dumps(json.loads(table['entries_json']), ensure_ascii=False, indent=2) if table else '', remaining=len(json.loads(table['pool_json'])) if table else 0, results=results, spark_log=spark_log, favorite_ids=favorite_ids, search_query=search_query, oracle_odds=ODDS, selected_odds=session.get('fate_odds', DEFAULT_ODDS), regular_matches=any(row['id'] not in favorite_ids and search_query.lower() in row['name'].lower() for row in tables))
 
 
+@bp.get('/sparks/export')
+def export_sparks():
+    with connection() as conn:
+        tables = conn.execute(
+            'SELECT name,entries_json FROM custom_spark_tables ORDER BY name,id').fetchall()
+    payload = [{'name': table['name'], 'entries': json.loads(table['entries_json'])}
+               for table in tables]
+    response = current_app.response_class(
+        json.dumps(payload, ensure_ascii=False, indent=2) + '\n',
+        mimetype='application/json')
+    response.headers['Content-Disposition'] = 'attachment; filename="spark-tables.json"'
+    response.headers['Cache-Control'] = 'no-store'
+    return response
+
+
 @bp.post('/sparks/oracle/roll')
 def roll_fate_oracle():
     odds = payload().get('odds')

@@ -118,6 +118,13 @@ Expand **Manage tables** for the existing create, import, edit, delete, batch
 and sampling controls. Batch rolls also append to the shared log. The separate
 **Reset available entries** control restores only the selected sampling pool.
 
+Select **Export all tables (JSON)** beside **All tables** to download
+`spark-tables.json`. This contains an array of objects with `name` and `entries`
+for every saved custom table, regardless of search or favorites. Duplicate names,
+duplicate entries, Unicode and embedded newlines are preserved. An empty library
+exports `[]`. Roll history and sampling state are excluded. The existing import
+accepts individual table objects; bulk re-import of this array is not supported.
+
 Create from pasted text or an uploaded UTF-8 `.txt`/`.json` file. A selected file
 wins over pasted text. Each nonempty text line becomes an entry. JSON supports:
 
@@ -242,6 +249,7 @@ uploads use multipart form data. GET requests never mutate library state.
 | POST | `/tables/<table_id>/saves/<save_id>/rename` | `name` |
 | POST | `/tables/<table_id>/saves/<save_id>/delete` | Discard the save and shuffle its cards back into their decks |
 | GET | `/sparks?table=<table_id>&q=<query>` | Table buttons, current user favorites, name search, shared log and selected table |
+| GET | `/sparks/export` | Download all saved custom table names and entries as JSON |
 | POST | `/sparks/<table_id>/favorite` | Authenticated user only; `favorite` (`1` to add, `0` to remove); JSON includes `favorite`, `table_id` |
 | POST | `/sparks/oracle/roll` | `odds` (one of nine labels); JSON includes `odds`, `roll`, `outcome`, `log_entries`; appends to shared log |
 | POST | `/sparks/log/reset` | Clear shared log; keep tables and sampling pools |

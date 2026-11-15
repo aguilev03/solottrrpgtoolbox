@@ -37,7 +37,8 @@
 </div>
 </section>
 <section class="spark-regular-section" aria-labelledby="spark-regular-title">
-<h3 id="spark-regular-title">All tables</h3>
+<div class="custom-toolbar"><h3 id="spark-regular-title">All tables</h3>
+<a class="btn btn-secondary" href="{{ url_for('custom.export_sparks') }}">Export all tables (JSON)</a></div>
 <form method="get" action="{{ url_for('custom.sparks') }}" role="search" id="spark-search-form">
 <label for="spark-search">Search tables</label><input type="search" id="spark-search" name="q" value="{{ search_query }}" placeholder="Search by table name…" autocomplete="off" aria-controls="spark-regular-tables">
 <noscript><button class="btn btn-secondary" type="submit">Search</button></noscript>

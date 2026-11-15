@@ -32,6 +32,31 @@ def post(client, token, path, data=None, **kwargs):
     return client.post(path, headers={'X-CSRF-Token': token, 'Accept': 'application/json'}, data=data, **kwargs)
 
 
+def test_export_all_spark_tables(custom):
+    client, db, token = custom
+    assert client.get('/sparks/export').get_json() == []
+    expected = [
+        {'name': 'Omens', 'entries': ['Bell', 'Bell', 'Two\nlines', 'Étoile ✨']},
+        {'name': 'Omens', 'entries': ['Another omen']},
+    ]
+    for table in expected:
+        assert post(client, token, '/sparks', data={
+            'name': table['name'], 'entries': json.dumps(table['entries']),
+            'format': 'json'}).status_code == 200
+    before = [dict(row) for row in rows(db, 'SELECT * FROM custom_spark_tables')]
+    response = client.get('/sparks/export?q=nonexistent')
+    assert response.status_code == 200
+    assert response.mimetype == 'application/json'
+    assert response.headers['Content-Disposition'] == 'attachment; filename="spark-tables.json"'
+    assert response.get_json() == expected
+    assert [dict(row) for row in rows(db, 'SELECT * FROM custom_spark_tables')] == before
+    page = client.get('/sparks').get_data(as_text=True)
+    assert 'href="/sparks/export"' in page
+    assert 'Export all tables (JSON)' in page
+    app.config['LOGIN_DISABLED'] = False
+    assert client.get('/sparks/export').status_code == 302
+
+
 def image(filename='card.png', fmt='PNG', size=(60, 100)):
     stream = io.BytesIO()
     Image.new('RGB', size, 'red').save(stream, format=fmt)
